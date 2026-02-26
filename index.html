@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Sakhiya Store – Artificial Jewellery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C6974A;
+    --gold-light: #E8C07A;
+    --gold-pale: #F5E6C8;
+    --rose: #7D2E50;
+    --cream: #FAF5EC;
+    --charcoal: #1A1410;
+    --text-muted: #8a7560;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--charcoal); overflow-x: hidden; cursor: none; }
+
+  /* Cursor */
+  .cursor { position: fixed; width: 10px; height: 10px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .3s, height .3s; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid var(--gold); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left .12s ease, top .12s ease, width .3s, height .3s; }
+
+  /* NAVBAR */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.8rem 4rem; display: flex; align-items: center; justify-content: space-between; transition: all .4s ease; }
+  nav.scrolled { background: rgba(250,245,236,.94); backdrop-filter: blur(16px); padding: 1rem 4rem; border-bottom: 1px solid rgba(198,151,74,.2); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; letter-spacing: .15em; color: var(--charcoal); text-decoration: none; }
+  .nav-logo span { color: var(--gold); font-style: italic; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--charcoal); text-decoration: none; position: relative; padding-bottom: 2px; }
+  .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width .3s; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta { background: var(--charcoal) !important; color: var(--cream) !important; padding: .5rem 1.5rem !important; transition: background .3s !important; }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--gold) !important; color: var(--cream) !important; }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 10rem 4rem 4rem; position: relative; z-index: 2; }
+  .hero-tag { font-size: .64rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; opacity: 0; animation: fadeUp .8s .3s forwards; }
+  .hero-tag::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+  .hero-h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.4rem,5.5vw,5.2rem); font-weight: 300; line-height: 1.05; margin-bottom: 1.4rem; opacity: 0; animation: fadeUp .8s .5s forwards; }
+  .hero-h1 em { color: var(--gold); font-style: italic; }
+  .hero-sub { font-size: .88rem; color: var(--text-muted); line-height: 1.85; max-width: 380px; margin-bottom: 2.5rem; font-weight: 300; opacity: 0; animation: fadeUp .8s .7s forwards; }
+  .hero-actions { display: flex; gap: 1.2rem; align-items: center; opacity: 0; animation: fadeUp .8s .9s forwards; }
+  .btn-primary { background: var(--charcoal); color: var(--cream); padding: .9rem 2.2rem; font-family: 'Jost',sans-serif; font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; border: none; cursor: none; text-decoration: none; display: inline-block; transition: background .3s, transform .2s; }
+  .btn-primary:hover { background: var(--gold); transform: translateY(-2px); }
+  .btn-outline { color: var(--charcoal); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--charcoal); padding-bottom: 2px; transition: color .3s, border-color .3s; }
+  .btn-outline:hover { color: var(--gold); border-color: var(--gold); }
+  .hero-right { position: relative; overflow: hidden; opacity: 0; animation: fadeIn 1.2s .4s forwards; }
+  .hero-right img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); animation: slowZoom 10s ease forwards; }
+  .hero-right::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--cream) 0%, transparent 28%); }
+  .hero-scroll { position: absolute; bottom: 2.5rem; left: 4rem; display: flex; align-items: center; gap: .8rem; font-size: .62rem; letter-spacing: .25em; text-transform: uppercase; color: var(--text-muted); opacity: 0; animation: fadeIn 1s 1.5s forwards; }
+  .scroll-line { width: 40px; height: 1px; background: var(--text-muted); position: relative; overflow: hidden; }
+  .scroll-line::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--gold); animation: scrollAnim 2s 1.8s ease-in-out infinite; }
+
+  /* MARQUEE */
+  .marquee-wrap { background: var(--charcoal); padding: .85rem 0; overflow: hidden; }
+  .marquee-track { display: flex; white-space: nowrap; animation: marquee 24s linear infinite; }
+  .marquee-item { font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold-pale); padding: 0 2.5rem; display: flex; align-items: center; gap: 1.5rem; }
+  .marquee-dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+  /* SECTIONS COMMON */
+  .section-eyebrow { font-size: .63rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+  .section-eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem,4vw,3.2rem); font-weight: 300; color: var(--charcoal); line-height: 1.1; }
+  .section-title em { color: var(--gold); font-style: italic; }
+  .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 3.5rem; }
+  .view-all { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--text-muted); padding-bottom: 2px; transition: color .3s, border-color .3s; }
+  .view-all:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* CATEGORIES */
+  #categories { padding: 7rem 4rem; }
+  .cat-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; grid-template-rows: 330px; gap: 1rem; }
+  .cat-card { position: relative; overflow: hidden; cursor: none; }
+  .cat-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.25,.46,.45,.94), filter .4s; filter: brightness(.88); }
+  .cat-card:hover img { transform: scale(1.07); filter: brightness(.72); }
+  .cat-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,20,16,.72) 0%, transparent 55%); display: flex; flex-direction: column; justify-content: flex-end; padding: 1.8rem; }
+  .cat-name { font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 300; color: white; letter-spacing: .05em; transform: translateY(8px); transition: transform .4s; }
+  .cat-card:hover .cat-name { transform: translateY(0); }
+  .cat-count { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-light); margin-top: .3rem; opacity: 0; transform: translateY(6px); transition: opacity .4s .08s, transform .4s .08s; }
+  .cat-card:hover .cat-count { opacity: 1; transform: translateY(0); }
+  .cat-line { width: 0; height: 1px; background: var(--gold); margin-top: .6rem; transition: width .4s .06s; }
+  .cat-card:hover .cat-line { width: 40px; }
+
+  /* PRODUCTS */
+  #products { padding: 5rem 4rem 7rem; background: linear-gradient(180deg, var(--cream) 0%, #f0e8d8 100%); }
+  .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; margin-top: 3.5rem; }
+  .product-card { background: white; position: relative; overflow: hidden; cursor: none; opacity: 0; transform: translateY(30px); transition: opacity .6s, transform .6s, box-shadow .3s; }
+  .product-card.visible { opacity: 1; transform: translateY(0); }
+  .product-card:hover { box-shadow: 0 20px 60px rgba(26,20,16,.1); }
+  .product-img-wrap { position: relative; overflow: hidden; aspect-ratio: 3/4; }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.25,.46,.45,.94); }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .product-badge { position: absolute; top: 1rem; left: 1rem; background: var(--rose); color: white; font-size: .58rem; letter-spacing: .15em; text-transform: uppercase; padding: .28rem .7rem; }
+  .product-badge.new-badge { background: var(--charcoal); }
+  .product-actions { position: absolute; bottom: -58px; left: 0; right: 0; padding: .8rem; transition: bottom .35s ease; }
+  .product-card:hover .product-actions { bottom: 0; }
+  .insta-btn { width: 100%; background: var(--charcoal); color: var(--cream); border: none; padding: .75rem; cursor: none; font-family: 'Jost',sans-serif; font-size: .63rem; letter-spacing: .25em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: .6rem; text-decoration: none; transition: background .3s; }
+  .insta-btn:hover { background: var(--gold); }
+  .product-info { padding: 1.1rem 1.2rem 1.4rem; }
+  .product-cat-tag { font-size: .58rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: .35rem; }
+  .product-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--charcoal); line-height: 1.2; margin-bottom: .55rem; }
+  .product-price { font-size: .88rem; color: var(--charcoal); font-weight: 300; }
+  .product-price del { color: var(--text-muted); font-size: .78rem; margin-right: .4rem; }
+
+  /* ABOUT */
+  #about { background: var(--charcoal); padding: 6rem 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; position: relative; overflow: hidden; }
+  #about::before { content: 'SAKHIYA'; position: absolute; right: -3rem; top: 50%; transform: translateY(-50%); font-family: 'Cormorant Garamond',serif; font-size: 13rem; font-weight: 600; color: rgba(198,151,74,.05); pointer-events: none; line-height: 1; letter-spacing: .1em; }
+  .about-eyebrow { font-size: .63rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: .8rem; margin-bottom: 1.2rem; }
+  .about-eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+  .about-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,3.5vw,3rem); font-weight: 300; color: var(--cream); line-height: 1.15; margin-bottom: 1.5rem; }
+  .about-title em { color: var(--gold); font-style: italic; }
+  .about-text { font-size: .88rem; color: rgba(250,245,236,.55); line-height: 1.9; font-weight: 300; margin-bottom: 2.2rem; }
+  .about-stats { display: flex; gap: 3rem; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 300; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(250,245,236,.4); margin-top: .3rem; }
+  .about-image { position: relative; }
+  .about-image::before { content: ''; position: absolute; top: -1.5rem; left: -1.5rem; right: 1.5rem; bottom: 1.5rem; border: 1px solid rgba(198,151,74,.3); z-index: 0; }
+  .about-image img { width: 100%; height: 420px; object-fit: cover; display: block; position: relative; z-index: 1; }
+
+  /* INSTA CTA */
+  #insta-cta { padding: 6rem 4rem; text-align: center; position: relative; overflow: hidden; }
+  #insta-cta::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 1px; height: 4rem; background: var(--gold); opacity: .35; }
+  .insta-eyebrow { font-size: .63rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; margin-top: 1rem; }
+  .insta-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem,5vw,4rem); font-weight: 300; color: var(--charcoal); line-height: 1.1; margin-bottom: 1.2rem; }
+  .insta-title em { color: var(--gold); font-style: italic; }
+  .insta-sub { font-size: .88rem; color: var(--text-muted); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.85; font-weight: 300; }
+  .insta-big-btn { display: inline-flex; align-items: center; gap: .8rem; background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); color: white; padding: 1rem 2.5rem; font-family: 'Jost',sans-serif; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; transition: transform .3s, box-shadow .3s; }
+  .insta-big-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(131,58,180,.3); }
+
+  /* FOOTER */
+  footer { background: var(--charcoal); padding: 3rem 4rem 2rem; border-top: 1px solid rgba(198,151,74,.12); }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 1.5rem; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; letter-spacing: .15em; color: var(--cream); }
+  .footer-logo span { color: var(--gold); font-style: italic; }
+  .footer-tagline { font-size: .75rem; color: rgba(250,245,236,.35); letter-spacing: .1em; font-style: italic; font-family: 'Cormorant Garamond',serif; }
+  .footer-insta { display: flex; align-items: center; gap: .5rem; color: var(--gold); text-decoration: none; font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; transition: opacity .3s; }
+  .footer-insta:hover { opacity: .7; }
+  .footer-copy { font-size: .62rem; color: rgba(250,245,236,.22); letter-spacing: .1em; text-align: center; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes slowZoom { from { transform:scale(1.06); } to { transform:scale(1); } }
+  @keyframes marquee { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
+  @keyframes scrollAnim { 0%{left:-100%} 60%{left:100%} 100%{left:100%} }
+
+  .reveal { opacity:0; transform:translateY(36px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+
+  /* RESPONSIVE */
+  @media(max-width:1100px) {
+    .cat-grid { grid-template-columns:1fr 1fr; grid-template-rows:240px 240px; }
+    .products-grid { grid-template-columns:repeat(2,1fr); }
+  }
+  @media(max-width:768px) {
+    nav { padding:1.2rem 1.5rem; } nav.scrolled { padding:.8rem 1.5rem; }
+    .nav-links { display:none; }
+    #hero { grid-template-columns:1fr; }
+    .hero-left { padding:8rem 1.5rem 3rem; }
+    .hero-right { height:60vw; }
+    #categories, #products, #insta-cta { padding:4rem 1.5rem; }
+    #about { grid-template-columns:1fr; gap:2.5rem; padding:4rem 1.5rem; }
+    .cat-grid { grid-template-columns:1fr 1fr; grid-template-rows:190px 190px; }
+    .products-grid { grid-template-columns:repeat(2,1fr); gap:1rem; }
+    .section-header { flex-direction:column; align-items:flex-start; gap:1rem; }
+    footer { padding:2.5rem 1.5rem 1.5rem; }
+    .footer-inner { flex-direction:column; gap:1rem; text-align:center; }
+    .about-stats { gap:1.8rem; }
+    .hero-scroll { left:1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">The <span>Sakhiya</span> Store</a>
+  <ul class="nav-links">
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#products">New Arrivals</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="https://instagram.com" target="_blank" class="nav-cta">Order on Instagram</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">New Collection 2025</div>
+    <h1 class="hero-h1">Wear the Art,<br/><em>Feel the Grace</em></h1>
+    <p class="hero-sub">Handpicked artificial jewellery that blends elegance with everyday wear. Crafted for the modern woman who loves to shine.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Explore Collection</a>
+      <a href="https://instagram.com" target="_blank" class="btn-outline">
+        Shop on Instagram
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1601121141461-9d6647bef0a1?w=900&q=80" alt="Jewellery"/>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-line"></span>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-eyebrow">Shop by Category</div>
+      <h2 class="section-title">Find Your <em>Signature</em> Piece</h2>
+    </div>
+    <a href="#products" class="view-all">View All →</a>
+  </div>
+  <div class="cat-grid reveal">
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=700&q=80" alt="Necklaces"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Necklaces</div>
+        <div class="cat-count">24 Styles</div>
+        <div class="cat-line"></div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&q=80" alt="Rings"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Rings</div>
+        <div class="cat-count">18 Styles</div>
+        <div class="cat-line"></div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1573408301185-9519f94816b5?w=500&q=80" alt="Earrings"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Earrings</div>
+        <div class="cat-count">30 Styles</div>
+        <div class="cat-line"></div>
+      </div>
+    </div>
+    <div class="cat-card">
+      <img src="https://images.unsplash.com/photo-1619119069152-a2b331eb392a?w=500&q=80" alt="Bracelets"/>
+      <div class="cat-overlay">
+        <div class="cat-name">Bracelets</div>
+        <div class="cat-count">15 Styles</div>
+        <div class="cat-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LATEST PRODUCTS -->
+<section id="products">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-eyebrow">Just Arrived</div>
+      <h2 class="section-title">Latest <em>Arrivals</em></h2>
+    </div>
+    <a href="https://instagram.com" target="_blank" class="view-all">Order on Instagram →</a>
+  </div>
+  <div class="products-grid">
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=500&q=80" alt="Gold Layered Chain"/>
+        <span class="product-badge">Sale</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Necklace</div>
+        <div class="product-name">Gold Layered Chain</div>
+        <div class="product-price"><del>₹899</del> ₹699</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=500&q=80" alt="Pearl Drop Studs"/>
+        <span class="product-badge new-badge">New</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Earrings</div>
+        <div class="product-name">Pearl Drop Studs</div>
+        <div class="product-price">₹549</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=500&q=80" alt="Floral Statement Ring"/>
+        <span class="product-badge new-badge">New</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Rings</div>
+        <div class="product-name">Floral Statement Ring</div>
+        <div class="product-price">₹399</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1576022162073-e2bde63a0185?w=500&q=80" alt="Boho Beaded Stack"/>
+        <span class="product-badge">Sale</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Bracelet</div>
+        <div class="product-name">Boho Beaded Stack</div>
+        <div class="product-price"><del>₹649</del> ₹449</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500&q=80" alt="Velvet Choker Set"/>
+        <span class="product-badge new-badge">New</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Necklace</div>
+        <div class="product-name">Velvet Choker Set</div>
+        <div class="product-price">₹599</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1630019852942-f89202989a59?w=500&q=80" alt="Oxidised Jhumkas"/>
+        <span class="product-badge">Sale</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Earrings</div>
+        <div class="product-name">Oxidised Jhumkas</div>
+        <div class="product-price"><del>₹749</del> ₹549</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=500&q=80" alt="Kundan Cocktail Ring"/>
+        <span class="product-badge new-badge">New</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Rings</div>
+        <div class="product-name">Kundan Cocktail Ring</div>
+        <div class="product-price">₹449</div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1564584217132-2271feaeb3c5?w=500&q=80" alt="Gold Mesh Bangle"/>
+        <span class="product-badge new-badge">New</span>
+        <div class="product-actions"><a href="https://instagram.com" target="_blank" class="insta-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>Order Now</a></div>
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">Bracelet</div>
+        <div class="product-name">Gold Mesh Bangle</div>
+        <div class="product-price">₹699</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="about-eyebrow">Our Story</div>
+    <h2 class="about-title">Jewellery that<br/><em>speaks to you</em></h2>
+    <p class="about-text">The Sakhiya Store was born from a love for beautiful, accessible jewellery. We curate pieces that celebrate every woman — from daily elegance to festive grandeur. Each piece is handpicked for quality, style, and affordability.</p>
+    <div class="about-stats">
+      <div><div class="stat-num">200+</div><div class="stat-label">Unique Pieces</div></div>
+      <div><div class="stat-num">5K+</div><div class="stat-label">Happy Customers</div></div>
+      <div><div class="stat-num">4</div><div class="stat-label">Collections</div></div>
+    </div>
+  </div>
+  <div class="about-image reveal">
+    <img src="https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?w=700&q=80" alt="About The Sakhiya Store"/>
+  </div>
+</section>
+
+<!-- INSTAGRAM CTA -->
+<section id="insta-cta">
+  <div class="reveal">
+    <div class="insta-eyebrow">Place Your Order</div>
+    <h2 class="insta-title">Order Directly on<br/><em>Instagram</em></h2>
+    <p class="insta-sub">Pick your favourite piece and DM us to place your order. Easy, personal, and delivered straight to your door.</p>
+    <a href="https://instagram.com" target="_blank" class="insta-big-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg>
+      Visit @thesakhiyastore
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">The <span>Sakhiya</span> Store</div>
+    <div class="footer-tagline">"Wear the Art, Feel the Grace"</div>
+    <a href="https://instagram.com" target="_blank" class="footer-insta">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+      Instagram
+    </a>
+  </div>
+  <p class="footer-copy">© 2025 The Sakhiya Store · All rights reserved</p>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+setInterval(() => { ring.style.left = mx + 'px'; ring.style.top = my + 'px'; }, 60);
+document.querySelectorAll('a,button,.cat-card,.product-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='18px'; cursor.style.height='18px'; ring.style.width='52px'; ring.style.height='52px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// Navbar
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Marquee
+const offers = ['✨ Flat 20% Off on all Necklaces','🎁 Free Shipping above ₹499','💛 New Arrivals Every Week','🌸 Festive Collection Now Live','📦 Order Directly via Instagram DM','✨ Flat 20% Off on all Necklaces','🎁 Free Shipping above ₹499','💛 New Arrivals Every Week','🌸 Festive Collection Now Live','📦 Order Directly via Instagram DM'];
+const track = document.getElementById('marqueeTrack');
+track.innerHTML = offers.map(o => `<span class="marquee-item"><span class="marquee-dot"></span>${o}</span>`).join('');
+
+// Scroll reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      if (e.target.classList.contains('product-card')) {
+        const idx = Array.from(e.target.parentNode.children).indexOf(e.target);
+        e.target.style.transitionDelay = (idx % 4) * 0.1 + 's';
+      }
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .product-card').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
